@@ -3,9 +3,10 @@
 本地手动运行：python3 build.py
 同时生成：
   Grok.list  / Grok.yaml   — blackmatrix7/Twitter QX 列表 + xAI 独有域名
-  OpenAI.yaml              — blackmatrix7/OpenAI Clash 列表，去除 IP-ASN 行
+  OpenAI.yaml              — blackmatrix7/OpenAI Clash 列表，去除 IP-ASN 行，追加 ChatGPT 语音服务器 IP
   Anthropic.list / Anthropic.yaml — blackmatrix7/Claude + Claude host supplements
 """
+import json
 import urllib.request
 
 # ── 源地址 ────────────────────────────────────────────────────────────────────
@@ -17,6 +18,8 @@ OPENAI_CLASH_URL = (
     "https://raw.githubusercontent.com/blackmatrix7/"
     "ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml"
 )
+# OpenAI 官方公布的 ChatGPT 语音服务器 IP（UDP 3478 直连 IP，没有域名，域名规则匹配不到）
+OPENAI_VOICE_URL = "https://openai.com/chatgpt-voice.json"
 CLAUDE_QX_URL = (
     "https://raw.githubusercontent.com/blackmatrix7/"
     "ios_rule_script/master/rule/QuantumultX/Claude/Claude.list"
@@ -55,8 +58,38 @@ def strip_policy(line):
     return ",".join(parts[:2]) if len(parts) >= 3 else line
 
 def fetch(url):
-    with urllib.request.urlopen(url) as r:
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 proxy-rules-sync"})
+    with urllib.request.urlopen(req, timeout=60) as r:
         return r.read().decode().splitlines()
+
+VOICE_MARK = "# --- ChatGPT Voice IPs"
+
+def openai_voice_rules():
+    """chatgpt-voice.json → IP-CIDR 规则；下载/解析失败时沿用现有 OpenAI.yaml 里的旧列表"""
+    try:
+        data = json.loads("\n".join(fetch(OPENAI_VOICE_URL)))
+        rules = []
+        for p in data["prefixes"]:
+            if "ipv4Prefix" in p:
+                rules.append(f"IP-CIDR,{p['ipv4Prefix']},no-resolve")
+            elif "ipv6Prefix" in p:
+                rules.append(f"IP-CIDR6,{p['ipv6Prefix']},no-resolve")
+        if len(rules) < 10:
+            raise ValueError(f"only {len(rules)} prefixes")
+        return sorted(set(rules)), data.get("creationTime", "")
+    except Exception as e:
+        print(f"WARN voice list fetch failed ({e}), keeping previous list")
+        old, in_voice = [], False
+        try:
+            for line in open("OpenAI.yaml"):
+                if line.startswith(VOICE_MARK):
+                    in_voice = True
+                    continue
+                if in_voice and line.strip().startswith("- "):
+                    old.append(line.strip()[2:])
+        except FileNotFoundError:
+            pass
+        return old, "previous"
 
 # ── 生成 Grok.list（QX）和 Grok.yaml（Clash）────────────────────────────────
 def build_grok():
@@ -133,10 +166,15 @@ def build_openai():
         output.append("  - " + rule)
         kept += 1
 
+    voice, voice_ver = openai_voice_rules()
+    if voice:
+        output.append(f"{VOICE_MARK} (source: {OPENAI_VOICE_URL}) ---")
+        output += ["  - " + r for r in voice]
+
     with open("OpenAI.yaml", "w") as f:
         f.write("\n".join(output) + "\n")
 
-    print(f"OpenAI — kept: {kept} rules, removed IP-ASN: {skipped}")
+    print(f"OpenAI — kept: {kept} rules, removed IP-ASN: {skipped}, voice IPs: {len(voice)}")
 
 # ── 生成 Anthropic.list（QX）和 Anthropic.yaml（Clash）──────────────────────
 def build_anthropic():
