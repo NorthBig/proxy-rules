@@ -28,6 +28,4 @@ payload:
   - DOMAIN,signin.autodesk.com
   - DOMAIN,ui-dls360.autodesk.com
   - DOMAIN,api.hcaptcha.com
-  - DOMAIN-SUFFIX,google-analytics.com
-  - DOMAIN-SUFFIX,googletagmanager.com
   - DOMAIN-SUFFIX,requirejs.org
