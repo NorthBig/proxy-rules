@@ -1,0 +1,43 @@
+# NAME: Subscription (订阅更新用)
+# KTM Cloud + 魔戒.net 的订阅/官网地址
+# behavior: classical，规则里加 no-resolve
+payload:
+  # ---- KTM Cloud：订阅 IP ----
+  - IP-CIDR,103.238.129.250/32
+  - IP-CIDR,23.156.152.79/32
+  # ---- KTM Cloud：国内官网 ----
+  - DOMAIN-SUFFIX,ktm.ooo
+  - DOMAIN-SUFFIX,ktm01.com
+  # ---- KTM Cloud：海外域名 ----
+  - DOMAIN-SUFFIX,ktmclub.net
+  - DOMAIN-SUFFIX,ktmclub.club
+  - DOMAIN-SUFFIX,ktmcloud.cfd
+  - DOMAIN-SUFFIX,ktmcloud.cv
+  - DOMAIN-SUFFIX,ktmcloud.pro
+  - DOMAIN-SUFFIX,ktmcloud.my
+  - DOMAIN-SUFFIX,ktmcloud.app
+  - DOMAIN-SUFFIX,ktmcloud.vip
+  - DOMAIN-SUFFIX,ktmcloud.one
+  - DOMAIN-SUFFIX,ktmcloud.men
+  - DOMAIN-SUFFIX,ktmcloud.live
+  - DOMAIN-SUFFIX,ktmcloud.me
+  - DOMAIN-SUFFIX,ktmcloud.win
+  - DOMAIN-SUFFIX,ktmcloud.pw
+  - DOMAIN-SUFFIX,ktmcloud.cool
+  - DOMAIN-SUFFIX,ktmcloud.fun
+  - DOMAIN-SUFFIX,ktmcloud.life
+  - DOMAIN-SUFFIX,ktmcloud.lol
+  - DOMAIN-SUFFIX,ktmcloud.co
+  - DOMAIN-SUFFIX,ktmcloud.cc
+  - DOMAIN-SUFFIX,ktmcloud01.vip
+  - DOMAIN-SUFFIX,ktmcloud01.cc
+  - DOMAIN-SUFFIX,ktmcloud1.com
+  - DOMAIN-SUFFIX,ktmcloud1.club
+  - DOMAIN-SUFFIX,ktmcloud1.top
+  - DOMAIN-SUFFIX,ktm001.club
+  - DOMAIN-SUFFIX,ktm001.top
+  # ---- 魔戒.net ----
+  - DOMAIN-SUFFIX,xn--m7r52rosihxm.com
+  - IP-CIDR,47.242.128.61/32
+  - IP-CIDR,47.112.97.173/32
+  - DOMAIN-SUFFIX,mojie.app
